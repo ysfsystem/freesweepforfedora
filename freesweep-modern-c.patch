@@ -1,0 +1,110 @@
+diff -ruN -x '*.orig' -x '*.rej' a/config.h.in b/config.h.in
+--- a/config.h.in	2021-12-08 02:16:17.000000000 +0300
++++ b/config.h.in	2026-12-30 21:02:04.312677861 +0300
+@@ -13,7 +13,8 @@
+    a given entry is in the file.
+ 
+    Leave the following blank line there!!  Autoheader needs it.  */
+-
++
++
+ 
+ /* Set this to be blah blah blah. */
+ /* #ifndef DEBUG_LOG
+@@ -27,7 +28,8 @@
+ /* Comment this out to use a shared best times file. */
+ #undef USE_GROUP_BEST_FILE
+ 
+-
++
++
+ /* Leave that blank line there!!  Autoheader needs it.
+    If you're adding to this file, keep in mind:
+    The entries are in sort -df order: alphabetical, case insensitive,
+@@ -118,7 +120,7 @@
+ #undef HAVE_VSPRINTF
+ 
+ /* Define as the return type of signal handlers (`int' or `void'). */
+-#undef RETSIGTYPE
++#define RETSIGTYPE void
+ 
+ /* Define if you have the ANSI C header files. */
+ #undef STDC_HEADERS
+diff -ruN -x '*.orig' -x '*.rej' a/game.c b/game.c
+--- a/game.c	2021-12-08 02:16:17.000000000 +0300
++++ b/game.c	2026-12-30 21:02:04.312214431 +0300
+@@ -414,7 +414,7 @@
+ 	{
+ 		StartCurses();
+ 		InitCharSet(Game,Game->LineDraw);
+-		PrintGPL(NULL);
++		PrintGPL();
+ 		clear();
+ 		noutrefresh();
+ 		doupdate();
+diff -ruN -x '*.orig' -x '*.rej' a/main.c b/main.c
+--- a/main.c	2021-12-08 02:16:17.000000000 +0300
++++ b/main.c	2026-12-30 21:02:04.312315360 +0300
+@@ -18,9 +18,9 @@
+ 	chtype Input=0;
+ 
+ 	/* Set up the curses cleaner in case of disaster */
+-	signal(SIGSEGV, sighandler);
+-	signal(SIGBUS, sighandler);
+-	signal(SIGILL, sighandler);
++	signal(SIGSEGV, (void (*)(int))sighandler);
++	signal(SIGBUS, (void (*)(int))sighandler);
++	signal(SIGILL, (void (*)(int))sighandler);
+ 
+ #ifdef DEBUG_LOG
+ 	if ((DebugLog=fopen("debug.log","a"))==0)
+diff -ruN -x '*.orig' -x '*.rej' a/sweep.h.in b/sweep.h.in
+--- a/sweep.h.in	2021-12-08 02:16:17.000000000 +0300
++++ b/sweep.h.in	2026-12-30 21:02:04.312581700 +0300
+@@ -359,7 +359,7 @@
+ 
+ /* functions defined in tick.c */
+ extern volatile unsigned int g_tick;
+-RETSIGTYPE sighandler(int signo);
++void sighandler(int signo);
+ 
+ /* functions in image.c */
+ void SaveGameImage(GameStats* Game, char *fname);
+diff -ruN -x '*.orig' -x '*.rej' a/tick.c b/tick.c
+--- a/tick.c	2021-12-08 02:16:17.000000000 +0300
++++ b/tick.c	2026-12-30 21:02:04.312507157 +0300
+@@ -12,13 +12,13 @@
+ 
+ volatile unsigned int g_tick = 0;
+ 
+-RETSIGTYPE sighandler(int signo)
++void sighandler(int signo)
+ {
+ 	switch(signo)
+ 	{
+ 		case SIGALRM:
+ 			g_tick++;
+-			signal(SIGALRM, sighandler);
++			signal(SIGALRM, (void (*)(int))sighandler);
+ 			alarm(1);
+ 			return;
+ 			break;
+@@ -46,5 +46,5 @@
+ 		default:
+ 			break;
+ 	}
+-	signal(SIGALRM, sighandler);
++	signal(SIGALRM, (void (*)(int))sighandler);
+ }
+diff -ruN -x '*.orig' -x '*.rej' a/utils.c b/utils.c
+--- a/utils.c	2021-12-08 02:16:17.000000000 +0300
++++ b/utils.c	2026-12-30 21:02:04.312440291 +0300
+@@ -75,7 +75,7 @@
+ /* start and stop the timer */
+ void StartTimer(void)
+ {
+-	signal(SIGALRM, sighandler);
++	signal(SIGALRM, (void (*)(int))sighandler);
+ 	alarm(1);
+ }
+ 
