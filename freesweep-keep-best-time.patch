@@ -1,0 +1,24 @@
+Only replace a saved best time when the new time is actually faster.
+
+InsertEntry() overwrote the stored time for a board of the same area and
+mine count unconditionally, so a slower win destroyed the record.
+Upstream master compares the times since the best times code was rewritten.
+
+diff --git a/pbests.c b/pbests.c
+index 9a4a37b..4f1421d 100644
+--- a/pbests.c
++++ b/pbests.c
+@@ -245,6 +245,13 @@ void InsertEntry(struct BestFileDesc *bfd, struct BestEntry *n)
+ 			/* did the number of mines match? */
+ 			if (n->mines == bfd->ents[i].mines)
+ 			{
++				/* keep the existing entry unless the new time is better */
++				if (n->time >= bfd->ents[i].time)
++				{
++					bfd->replflag = TRUE;
++					return;
++				}
++
+ 				/* yup, replace it and mark the flag */
+ 				bfd->ents[i].time = n->time;
+ 				strncpy(bfd->ents[i].name, n->name, MAX_NAME);
