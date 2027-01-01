@@ -1,6 +1,6 @@
 Name:           freesweep
 Version:        1.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Console minesweeper-style game using curses
 
 License:        GPL-2.0-or-later
@@ -56,3 +56,6 @@ install -p -m 0644 freesweep.6 %{buildroot}%{_mandir}/man6/freesweep.6
 * Wed Dec 30 2026 Yusuf Evran <yusuf@evran.tr> - 1.0.2-1
 - Initial Fedora package based on upstream v1.0.2 release
 - Patch PrintGPL() call and signal handler pointer casts for modern GCC
+
+* Fri Jan 01 2027 Yusuf Evran <yusuf@evran.tr> - 1.0.2-3
+- Simplify the C23 patch: drop redundant casts and config.h.in changes
